@@ -10,11 +10,21 @@ _WARG_COMPLETION_APPNAME_bash_autocomplete() {
 	comp_type=$(printf '%s' "$output" | head -n 1)
 
 	case "$comp_type" in
-	COMPLETION_TYPE_DIRECTORIES)
-		compopt -o dirnames 2>/dev/null
-		;;
-	COMPLETION_TYPE_DIRECTORIES_FILES)
-		compopt -o default 2>/dev/null
+	COMPLETION_TYPE_DIRECTORIES | COMPLETION_TYPE_DIRECTORIES_FILES)
+		local option=dirnames
+		[[ "$comp_type" == COMPLETION_TYPE_DIRECTORIES_FILES ]] && option=default
+
+		# Bash 3.2 (macOS) has no compopt. Keep each path in one reply.
+		if ! compopt -o "$option" 2>/dev/null; then
+			local path
+			while IFS= read -r path; do
+				COMPREPLY+=("$path")
+			done < <(compgen -o "$option" -- "$cur")
+			# The process substitution can't set Readline's filename mode
+			# in this shell. Use a no-match path to enable quoting and
+			# trailing slashes without listing the directory again.
+			compgen -o "$option" /dev/null/ >/dev/null || :
+		fi
 		;;
 	COMPLETION_TYPE_NONE) ;;
 	COMPLETION_TYPE_VALUES | COMPLETION_TYPE_VALUES_DESCRIPTIONS)

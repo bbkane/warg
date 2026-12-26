@@ -3,7 +3,7 @@
 There are two "parts" of completion:
 
  - the selection parts - tested in `app_completion_ext_test.go`
- - the zsh/bash/fish integration parts - tested manually.
+ - the zsh/bash/fish integration parts - tested manually, with a regression test for Bash path completion without `compopt` in `bash_ext_test.go`.
 
  ## `zsh` Manual E2E Tests
 
@@ -47,7 +47,12 @@ source <(./testappcmd completion bash)
 
 # test tab completions
 ./testappcmd manual <TAB>
+./testappcmd manual --dirs <TAB>        # directories only
+./testappcmd manual --dirs-files <TAB>  # directories and files
 ```
+
+If `complete -p testappcmd` reports no completion specification on Bash 3.2,
+save the generated script to a file and source that file instead.
 
 ## `fish` Manual E2E Tests
 
